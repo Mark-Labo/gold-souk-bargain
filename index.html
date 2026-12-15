@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dubai Gold Souk 値切り交渉ツール</title>
+  <style>
+    /* =========================================
+       デザインシステム & カラー変数
+       ========================================= */
+    :root {
+      --bg-page: #F5F6F8;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8F9FB;
+      --navy: #141E30;
+      --navy-light: #243B55;
+      --gold: #B8860B;
+      --gold-bright: #D4AF37;
+      --gold-soft: #FDF8E7;
+      --gold-border: #E8D59E;
+      --text-main: #1A202C;
+      --text-sub: #5A6577;
+      --text-muted: #8A94A6;
+      --border: #E2E8F0;
+      --border-focus: #B8860B;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(20, 30, 48, 0.05);
+      --shadow-md: 0 6px 20px rgba(20, 30, 48, 0.08);
+      --green-bg: #E6F7EE;
+      --green-text: #0F7A44;
+      --blue-bg: #EBF4FF;
+      --blue-text: #1D5BB8;
+      --amber-bg: #FEF5E7;
+      --amber-text: #B45309;
+      --red-bg: #FEEBEB;
+      --red-text: #C53030;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: 104px; /* 下部固定ボタン分の余白 */
+    }
+
+    /* =========================================
+       ヘッダー & サマリーバー
+       ========================================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #FFFFFF;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(20, 30, 48, 0.15);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .app-title .gold-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F6E27A, var(--gold-bright));
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+    }
+
+    .settings-toggle-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s;
+    }
+
+    .settings-toggle-btn:active {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .settings-toggle-btn .chevron {
+      display: inline-block;
+      transition: transform 0.25s ease;
+      font-size: 10px;
+    }
+
+    .settings-toggle-btn.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .rate-summary-bar {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: #E2E8F0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .rate-summary-bar strong {
+      color: #F6E27A;
+      font-weight: 700;
+    }
+
+    .rate-pill {
+      background: rgba(212, 175, 55, 0.2);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: #F6E27A;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* =========================================
+       メインコンテナ & カード
+       ========================================= */
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--gold-bright);
+    }
+
+    /* =========================================
+       事前設定アコーディオン
+       ========================================= */
+    .settings-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .setting-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    /* トグルスイッチ */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .switch-slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .switch-slider {
+      background-color: var(--gold);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* 金単価グリッド */
+    .gold-rate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .gold-rate-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .gold-rate-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .karat-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .jpy-conv {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================
+       共通入力フィールド
+       ========================================= */
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .num-input {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 42px 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .num-input.compact {
+      height: 36px;
+      font-size: 14px;
+      padding: 0 36px 0 10px;
+    }
+
+    .num-input.large {
+      height: 50px;
+      font-size: 20px;
+      padding: 0 48px 0 12px;
+    }
+
+    .num-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.14);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-label-sm {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    /* =========================================
+       セグメントコントロール（純度選択）
+       ========================================= */
+    .segment-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .segment-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 4px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .segment-btn.active {
+      background: var(--navy);
+      color: #F6E27A;
+      box-shadow: 0 2px 6px rgba(20, 30, 48, 0.2);
+    }
+
+    /* グラム数行 */
+    .grams-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .grams-input-box {
+      flex: 1;
+      min-width: 100px;
+    }
+
+    .quick-gram-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .quick-btn {
+      height: 44px;
+      min-width: 44px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--navy);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .quick-btn:active {
+      background: #E2E8F0;
+    }
+
+    /* 地金ベース価格カード */
+    .base-value-box {
+      background: linear-gradient(135deg, var(--gold-soft) 0%, #FFFDF7 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .base-value-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .base-value-amounts {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .base-aed {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .base-aed small {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-left: 2px;
+    }
+
+    .base-jpy {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .base-breakdown {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--gold-border);
+      font-size: 11px;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* =========================================
+       交渉シミュレーター（合計 & 加工費）
+       ========================================= */
+    .dual-input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .memo-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .memo-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .memo-btn:active {
+      background: #E2E8F0;
+    }
+
+    .memo-reset-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .savings-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .savings-badge.neutral {
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+    }
+
+    .savings-badge.higher {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* 加工費ヘッダー & 評価バッジ */
+    .making-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .eval-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .eval-super { background: #E0F2FE; color: #0369A1; }
+    .eval-great { background: var(--green-bg); color: var(--green-text); }
+    .eval-good  { background: var(--blue-bg); color: var(--blue-text); }
+    .eval-mid   { background: var(--amber-bg); color: var(--amber-text); }
+    .eval-high  { background: var(--red-bg); color: var(--red-text); }
+
+    /* 加工費% + スライダー */
+    .pct-control-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .pct-input-box {
+      width: 105px;
+      flex-shrink: 0;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input[type="range"].custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+
+    input[type="range"].custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(20, 30, 48, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"].custom-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(20, 30, 48, 0.3);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    /* プリセットボタン */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      height: 36px;
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:active {
+      background: var(--gold-bright);
+      color: #FFFFFF;
+    }
+
+    /* 参考情報（空港免税 & 日本20万円枠） */
+    .ref-info-box {
+      margin-top: 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ref-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ref-row strong {
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .duty-ok { color: var(--green-text); font-weight: 700; }
+    .duty-warn { color: var(--red-text); font-weight: 700; }
+
+    /* =========================================
+       下部固定「提示」ボタン
+       ========================================= */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .sticky-footer-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .present-btn {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(184, 134, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .present-btn:active {
+      transform: scale(0.985);
+      box-shadow: 0 2px 8px rgba(184, 134, 11, 0.3);
+    }
+
+    /* =========================================
+       店員さん提示用 フルスクリーンオーバーレイ
+       ========================================= */
+    .present-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1F304D 0%, var(--navy) 70%);
+      color: #FFFFFF;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+
+    .present-overlay.active {
+      display: flex;
+      animation: overlayIn 0.2s ease;
+    }
+
+    @keyframes overlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .present-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .back-btn:active {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .present-center {
+      margin: auto 0;
+      padding: 20px 0;
+    }
+
+    .present-en-lead {
+      font-size: 22px;
+      font-weight: 600;
+      color: #E2E8F0;
+      margin: 0 0 12px;
+    }
+
+    .present-price-box {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.12);
+      border: 2px solid var(--gold-bright);
+      border-radius: 20px;
+      padding: 18px 28px;
+      margin: 8px 0 16px;
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+    }
+
+    .present-price-num {
+      font-size: clamp(40px, 12vw, 64px);
+      font-weight: 900;
+      color: #F6E27A;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .present-price-unit {
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-left: 6px;
+    }
+
+    .present-en-tail {
+      font-size: 28px;
+      margin: 0 0 22px;
+      font-weight: 700;
+    }
+
+    .present-jp-sub {
+      font-size: 16px;
+      color: #CBD5E1;
+      margin: 0 0 14px;
+      font-weight: 600;
+    }
+
+    .present-vat-note {
+      display: inline-block;
+      font-size: 13px;
+      color: #94A3B8;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .present-cash-badge {
+      display: none;
+      margin-top: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #86EFAC;
+      background: rgba(22, 163, 74, 0.2);
+      border: 1px solid rgba(134, 239, 172, 0.4);
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    .present-cash-badge.show {
+      display: inline-block;
+    }
+
+    .present-bottom {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.65;
+    }
+
+    .cash-toggle-label {
+      font-size: 11px;
+      color: #CBD5E1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .cash-toggle-label input {
+      accent-color: var(--gold-bright);
+      width: 15px;
+      height: 15px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー & コンパクトレート表示 -->
+  <header class="app-header">
+    <div class="header-top">
+      <h1 class="app-title">
+        <span class="gold-dot"></span>
+        Gold Souk 交渉ツール
+      </h1>
+      <button type="button" id="toggleSettingsBtn" class="settings-toggle-btn" aria-expanded="false">
+        <span>相場・為替設定</span>
+        <span class="chevron">▼</span>
+      </button>
+    </div>
+    <div class="rate-summary-bar" id="rateSummaryBar">
+      <span>1 AED = <strong id="sumFx">¥43.0</strong></span>
+      <span><span id="sumKaratLabel">22K</span>: <strong id="sumGoldRate">422</strong> AED/g</span>
+      <span class="rate-pill" id="sumVatPill">VAT 5%込</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. 事前設定エリア（アコーディオン） -->
+    <section id="settingsPanel" class="card settings-panel" aria-label="事前設定">
+      <div class="card-header">
+        <h2 class="card-title">本日の為替・金相場（自動保存）</h2>
+      </div>
+
+      <!-- 為替レート -->
+      <div class="setting-row">
+        <div>
+          <span class="setting-label">為替レート（円 / 1 AED）</span>
+          <span class="setting-sub">Revolut等の実勢レートを入力</span>
+        </div>
+        <div class="input-wrap" style="width: 126px;">
+          <input type="number" id="fxRate" class="num-input compact" inputmode="decimal" step="0.1" value="43.0">
+          <span class="input-unit">円</span>
+        </div>
+      </div>
+
+      <!-- VAT 5% トグル -->
+      <div class="setting-row">
+        <div>
+          <span class="setting-label">VAT 5% 込みで計算</span>
+          <span class="setting-sub">店頭総額（税込）で交渉する場合はON</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="includeVat" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <!-- 24K連動トグル -->
+      <div class="setting-row">
+        <div>
+          <span class="setting-label">24Kから各純度を自動計算</span>
+          <span class="setting-sub">OFFにすると電光掲示板の値を個別入力可</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoCalcKarats" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <!-- 金単価（1gあたり） -->
+      <div style="padding-top: 10px;">
+        <span class="setting-label">本日の金単価（AED / 1g）</span>
+        <div class="gold-rate-grid">
+          <div class="gold-rate-item">
+            <div class="gold-rate-item-head">
+              <span class="karat-tag">24K (99.9%)</span>
+              <span class="jpy-conv" id="jpyRate24">¥19,780/g</span>
+            </div>
+            <div class="input-wrap">
+              <input type="number" id="rate24" class="num-input compact" inputmode="decimal" step="0.5" value="460">
+              <span class="input-unit">AED</span>
+            </div>
+          </div>
+
+          <div class="gold-rate-item">
+            <div class="gold-rate-item-head">
+              <span class="karat-tag">22K (91.6%)</span>
+              <span class="jpy-conv" id="jpyRate22">¥18,146/g</span>
+            </div>
+            <div class="input-wrap">
+              <input type="number" id="rate22" class="num-input compact" inputmode="decimal" step="0.5" value="422">
+              <span class="input-unit">AED</span>
+            </div>
+          </div>
+
+          <div class="gold-rate-item">
+            <div class="gold-rate-item-head">
+              <span class="karat-tag">21K (87.5%)</span>
+              <span class="jpy-conv" id="jpyRate21">¥17,329/g</span>
+            </div>
+            <div class="input-wrap">
+              <input type="number" id="rate21" class="num-input compact" inputmode="decimal" step="0.5" value="403">
+              <span class="input-unit">AED</span>
+            </div>
+          </div>
+
+          <div class="gold-rate-item">
+            <div class="gold-rate-item-head">
+              <span class="karat-tag">18K (75.0%)</span>
+              <span class="jpy-conv" id="jpyRate18">¥14,835/g</span>
+            </div>
+            <div class="input-wrap">
+              <input type="number" id="rate18" class="num-input compact" inputmode="decimal" step="0.5" value="345">
+              <span class="input-unit">AED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 商品スペック入力エリア -->
+    <section class="card" aria-label="商品スペック">
+      <div class="card-header">
+        <h2 class="card-title">商品の純度・重さ</h2>
+        <span style="font-size: 12px; color: var(--text-sub); font-weight: 600;" id="selectedUnitDisplay">22K: 422 AED/g</span>
+      </div>
+
+      <!-- 純度選択セグメント -->
+      <div class="segment-group" role="tablist" aria-label="金の純度">
+        <button type="button" class="segment-btn" data-karat="24">24K</button>
+        <button type="button" class="segment-btn active" data-karat="22">22K</button>
+        <button type="button" class="segment-btn" data-karat="21">21K</button>
+        <button type="button" class="segment-btn" data-karat="18">18K</button>
+      </div>
+
+      <!-- グラム数入力 & 微調整ボタン -->
+      <span class="input-label-sm">重さ（グラム）</span>
+      <div class="grams-row">
+        <div class="input-wrap grams-input-box">
+          <input type="number" id="gramsInput" class="num-input" inputmode="decimal" step="0.1" min="0" value="5.0">
+          <span class="input-unit">g</span>
+        </div>
+        <div class="quick-gram-btns">
+          <button type="button" class="quick-btn" data-delta="-1">-1</button>
+          <button type="button" class="quick-btn" data-delta="-0.5">-0.5</button>
+          <button type="button" class="quick-btn" data-delta="0.5">+0.5</button>
+          <button type="button" class="quick-btn" data-delta="1">+1</button>
+        </div>
+      </div>
+
+      <!-- 純粋な金の価値（地金ベース価格） -->
+      <div class="base-value-box">
+        <div class="base-value-header">
+          <span>純粋な金の価値（地金ベース）</span>
+          <span id="baseVatTag">VAT 5%込相当</span>
+        </div>
+        <div class="base-value-amounts">
+          <div class="base-aed"><span id="baseDisplayAed">2,216</span><small>AED</small></div>
+          <div class="base-jpy" id="baseDisplayJpy">¥95,267</div>
+        </div>
+        <div class="base-breakdown" id="baseBreakdown">
+          <span>地金のみ: <strong id="baseNetAed">2,110</strong> AED</span>
+          <span>+ VAT(5%): <strong id="baseVatAed">106</strong> AED</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 加工費＆合計金額シミュレーター -->
+    <section class="card" aria-label="価格・加工費交渉シミュレーター">
+      <div class="card-header">
+        <h2 class="card-title">店頭提示額 / 交渉目標額</h2>
+        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;" id="totalModeLabel">VAT 5%込 総額</span>
+      </div>
+
+      <!-- 合計金額（AED / 円 双方向） -->
+      <div class="dual-input-grid">
+        <div>
+          <label for="totalAed" class="input-label-sm">合計金額（AED）</label>
+          <div class="input-wrap">
+            <input type="number" id="totalAed" class="num-input large" inputmode="decimal" step="10">
+            <span class="input-unit">AED</span>
+          </div>
+        </div>
+        <div>
+          <label for="totalJpy" class="input-label-sm">日本円換算（¥）</label>
+          <div class="input-wrap">
+            <input type="number" id="totalJpy" class="num-input large" inputmode="decimal" step="100">
+            <span class="input-unit">円</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 初回言い値メモ & お得度バッジ -->
+      <div class="memo-bar">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button type="button" id="memoInitBtn" class="memo-btn">📝 最初の言い値をメモ</button>
+          <button type="button" id="memoResetBtn" class="memo-reset-btn hidden">クリア</button>
+        </div>
+        <div id="savingsBadge" class="savings-badge hidden"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- 加工費コントロール -->
+      <div class="making-header">
+        <h2 class="card-title" style="margin: 0;">加工費（Making Charge）</h2>
+        <span id="evalBadge" class="eval-badge eval-good">良好・交渉圏内</span>
+      </div>
+
+      <!-- 加工費% + スライダー -->
+      <div class="pct-control-row">
+        <div class="input-wrap pct-input-box">
+          <input type="number" id="makingPct" class="num-input" inputmode="decimal" step="0.5" value="10.0">
+          <span class="input-unit">%</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="makingSlider" class="custom-slider" min="0" max="40" step="0.5" value="10">
+          <div class="slider-ticks">
+            <span>0%</span>
+            <span>10%</span>
+            <span>20%</span>
+            <span>30%</span>
+            <span>40%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 交渉ラインプリセット -->
+      <div class="preset-row">
+        <button type="button" class="preset-btn" data-pct="5">5%</button>
+        <button type="button" class="preset-btn" data-pct="8">8%</button>
+        <button type="button" class="preset-btn" data-pct="10">10%</button>
+        <button type="button" class="preset-btn" data-pct="15">15%</button>
+      </div>
+
+      <!-- 加工費金額（AED / 円 双方向） -->
+      <div class="dual-input-grid">
+        <div>
+          <label for="makingAed" class="input-label-sm">加工費（AED・税抜）</label>
+          <div class="input-wrap">
+            <input type="number" id="makingAed" class="num-input compact" inputmode="decimal" step="5">
+            <span class="input-unit">AED</span>
+          </div>
+        </div>
+        <div>
+          <label for="makingJpy" class="input-label-sm">加工費（円・税抜）</label>
+          <div class="input-wrap">
+            <input type="number" id="makingJpy" class="num-input compact" inputmode="decimal" step="100">
+            <span class="input-unit">円</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 参考表示（空港免税 & 日本20万円免税枠） -->
+      <div class="ref-info-box">
+        <div class="ref-row" id="taxFreeRow">
+          <span>✈️ 空港免税後の実質目安（VAT約85%還付）</span>
+          <strong id="taxFreeEstimate">2,337 AED (¥100,491)</strong>
+        </div>
+        <div class="ref-row">
+          <span>🇯🇵 日本帰国時の免税枠（20万円）</span>
+          <span id="dutyFreeStatus" class="duty-ok">枠内OK（残り ¥95,200）</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 下部固定 提示ボタン -->
+  <div class="sticky-footer">
+    <div class="sticky-footer-inner">
+      <button type="button" id="openPresentBtn" class="present-btn">
+        <span>🤝 この金額で提示する（店員さんに見せる）</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. 店員さん提示用 フルスクリーンオーバーレイ -->
+  <div id="presentOverlay" class="present-overlay" role="dialog" aria-modal="true" aria-label="価格提示画面">
+    <div class="present-top-bar">
+      <button type="button" id="closePresentBtn" class="back-btn">← 計算画面に戻る (Back)</button>
+    </div>
+
+    <div class="present-center">
+      <p class="present-en-lead">Could you please make it</p>
+      <div class="present-price-box">
+        <span id="presentAmountText" class="present-price-num">2,437</span><span class="present-price-unit">AED</span>
+      </div>
+      <p class="present-en-tail">? 🙇‍♂️</p>
+      <p class="present-jp-sub"><span id="presentAmountJp">2,437</span> AED まで下げてください 🙇‍♂️</p>
+      <div>
+        <span id="presentVatText" class="present-vat-note">(Including VAT / Tax included)</span>
+      </div>
+      <div>
+        <span id="presentCashBadge" class="present-cash-badge">💵 Cash Payment OK</span>
+      </div>
+    </div>
+
+    <div class="present-bottom">
+      <label class="cash-toggle-label">
+        <input type="checkbox" id="cashOkToggle">
+        <span>Cash OK を表示</span>
+      </label>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================
+      // 状態管理 & localStorage キー
+      // =========================================
+      const STORAGE_KEY = 'dubai_gold_souk_tool_v1';
+
+      const state = {
+        fxRate: 43.0,
+        includeVat: true,
+        autoCalcKarats: true,
+        rates: {
+          24: 460,
+          22: 422,
+          21: 403,
+          18: 345
+        },
+        karat: 22,
+        grams: 5.0,
+        makingPct: 10.0,
+        initialQuoteAed: null
+      };
+
+      // DOM要素の取得
+      const el = {
+        toggleSettingsBtn: document.getElementById('toggleSettingsBtn'),
+        settingsPanel: document.getElementById('settingsPanel'),
+        sumFx: document.getElementById('sumFx'),
+        sumKaratLabel: document.getElementById('sumKaratLabel'),
+        sumGoldRate: document.getElementById('sumGoldRate'),
+        sumVatPill: document.getElementById('sumVatPill'),
+
+        fxRate: document.getElementById('fxRate'),
+        includeVat: document.getElementById('includeVat'),
+        autoCalcKarats: document.getElementById('autoCalcKarats'),
+        rate24: document.getElementById('rate24'),
+        rate22: document.getElementById('rate22'),
+        rate21: document.getElementById('rate21'),
+        rate18: document.getElementById('rate18'),
+        jpyRate24: document.getElementById('jpyRate24'),
+        jpyRate22: document.getElementById('jpyRate22'),
+        jpyRate21: document.getElementById('jpyRate21'),
+        jpyRate18: document.getElementById('jpyRate18'),
+
+        selectedUnitDisplay: document.getElementById('selectedUnitDisplay'),
+        segmentBtns: document.querySelectorAll('.segment-btn'),
+        gramsInput: document.getElementById('gramsInput'),
+        quickGramBtns: document.querySelectorAll('.quick-btn'),
+
+        baseVatTag: document.getElementById('baseVatTag'),
+        baseDisplayAed: document.getElementById('baseDisplayAed'),
+        baseDisplayJpy: document.getElementById('baseDisplayJpy'),
+        baseBreakdown: document.getElementById('baseBreakdown'),
+        baseNetAed: document.getElementById('baseNetAed'),
+        baseVatAed: document.getElementById('baseVatAed'),
+
+        totalModeLabel: document.getElementById('totalModeLabel'),
+        totalAed: document.getElementById('totalAed'),
+        totalJpy: document.getElementById('totalJpy'),
+        memoInitBtn: document.getElementById('memoInitBtn'),
+        memoResetBtn: document.getElementById('memoResetBtn'),
+        savingsBadge: document.getElementById('savingsBadge'),
+
+        evalBadge: document.getElementById('evalBadge'),
+        makingPct: document.getElementById('makingPct'),
+        makingSlider: document.getElementById('makingSlider'),
+        presetBtns: document.querySelectorAll('.preset-btn'),
+        makingAed: document.getElementById('makingAed'),
+        makingJpy: document.getElementById('makingJpy'),
+
+        taxFreeRow: document.getElementById('taxFreeRow'),
+        taxFreeEstimate: document.getElementById('taxFreeEstimate'),
+        dutyFreeStatus: document.getElementById('dutyFreeStatus'),
+
+        openPresentBtn: document.getElementById('openPresentBtn'),
+        presentOverlay: document.getElementById('presentOverlay'),
+        closePresentBtn: document.getElementById('closePresentBtn'),
+        presentAmountText: document.getElementById('presentAmountText'),
+        presentAmountJp: document.getElementById('presentAmountJp'),
+        presentVatText: document.getElementById('presentVatText'),
+        cashOkToggle: document.getElementById('cashOkToggle'),
+        presentCashBadge: document.getElementById('presentCashBadge')
+      };
+
+      // =========================================
+      // ユーティリティ関数
+      // =========================================
+      function safeNum(val, fallback = 0) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function fmtInt(num) {
+        if (!Number.isFinite(num)) return '0';
+        return Math.round(num).toLocaleString('ja-JP');
+      }
+
+      function fmtDec(num, digits = 1) {
+        if (!Number.isFinite(num)) return '0';
+        const fixed = Number(num.toFixed(digits));
+        return fixed.toLocaleString('ja-JP', { maximumFractionDigits: digits });
+      }
+
+      function setValIfNotSource(inputEl, value, sourceId) {
+        if (inputEl.id === sourceId) return;
+        inputEl.value = value;
+      }
+
+      // =========================================
+      // localStorage 保存・読み込み
+      // =========================================
+      function saveSettings() {
+        try {
+          const payload = {
+            fxRate: state.fxRate,
+            includeVat: state.includeVat,
+            autoCalcKarats: state.autoCalcKarats,
+            rates: state.rates,
+            karat: state.karat
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          // プライベートブラウズ等の制限時は無視
+        }
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.fxRate > 0) state.fxRate = saved.fxRate;
+          if (typeof saved.includeVat === 'boolean') state.includeVat = saved.includeVat;
+          if (typeof saved.autoCalcKarats === 'boolean') state.autoCalcKarats = saved.autoCalcKarats;
+          if (saved.rates) {
+            [24, 22, 21, 18].forEach(k => {
+              if (saved.rates[k] > 0) state.rates[k] = saved.rates[k];
+            });
+          }
+          if ([24, 22, 21, 18].includes(saved.karat)) state.karat = saved.karat;
+        } catch (e) {
+          // 読み込み失敗時はデフォルト値を使用
+        }
+      }
+
+      // =========================================
+      // コア計算 & UI更新
+      // =========================================
+      function getUnitRateAed() {
+        return Math.max(0, safeNum(state.rates[state.karat], 0));
+      }
+
+      function getGoldAed() {
+        return getUnitRateAed() * Math.max(0, safeNum(state.grams, 0));
+      }
+
+      function getVatMult() {
+        return state.includeVat ? 1.05 : 1.0;
+      }
+
+      function updateSettingsUI(sourceId = null) {
+        const fx = Math.max(0.01, safeNum(state.fxRate, 43.0));
+
+        setValIfNotSource(el.fxRate, fx, sourceId);
+        el.includeVat.checked = state.includeVat;
+        el.autoCalcKarats.checked = state.autoCalcKarats;
+
+        setValIfNotSource(el.rate24, state.rates[24], sourceId);
+        setValIfNotSource(el.rate22, state.rates[22], sourceId);
+        setValIfNotSource(el.rate21, state.rates[21], sourceId);
+        setValIfNotSource(el.rate18, state.rates[18], sourceId);
+
+        el.jpyRate24.textContent = '¥' + fmtInt(state.rates[24] * fx) + '/g';
+        el.jpyRate22.textContent = '¥' + fmtInt(state.rates[22] * fx) + '/g';
+        el.jpyRate21.textContent = '¥' + fmtInt(state.rates[21] * fx) + '/g';
+        el.jpyRate18.textContent = '¥' + fmtInt(state.rates[18] * fx) + '/g';
+
+        // ヘッダーサマリー更新
+        el.sumFx.textContent = '¥' + fmtDec(fx, 1);
+        el.sumKaratLabel.textContent = state.karat + 'K';
+        el.sumGoldRate.textContent = fmtDec(getUnitRateAed(), 1);
+        el.sumVatPill.textContent = state.includeVat ? 'VAT 5%込' : 'VAT 抜き';
+        el.selectedUnitDisplay.textContent = `${state.karat}K: ${fmtDec(getUnitRateAed(), 1)} AED/g`;
+      }
+
+      function updateEvalBadge(pct) {
+        const badge = el.evalBadge;
+        badge.className = 'eval-badge';
+        if (pct < 0) {
+          badge.classList.add('eval-super');
+          badge.textContent = '地金相場より安い（超特価）';
+        } else if (pct <= 6) {
+          badge.classList.add('eval-great');
+          badge.textContent = '超お得・底値ライン';
+        } else if (pct <= 10) {
+          badge.classList.add('eval-good');
+          badge.textContent = '良好・交渉圏内';
+        } else if (pct <= 15) {
+          badge.classList.add('eval-mid');
+          badge.textContent = '標準〜やや高め';
+        } else {
+          badge.classList.add('eval-high');
+          badge.textContent = '強気・値切り推奨';
+        }
+      }
+
+      function updateSavingsBadge(currentTotalAed) {
+        if (state.initialQuoteAed === null) {
+          el.savingsBadge.classList.add('hidden');
+          el.memoResetBtn.classList.add('hidden');
+          return;
+        }
+        el.memoResetBtn.classList.remove('hidden');
+        el.savingsBadge.classList.remove('hidden', 'neutral', 'higher');
+
+        const diffAed = state.initialQuoteAed - currentTotalAed;
+        const diffJpy = diffAed * state.fxRate;
+
+        if (Math.abs(diffAed) < 0.5) {
+          el.savingsBadge.classList.add('neutral');
+          el.savingsBadge.textContent = `初回: ${fmtInt(state.initialQuoteAed)} AED（同額）`;
+        } else if (diffAed > 0) {
+          el.savingsBadge.textContent = `初回より -${fmtInt(diffAed)} AED (-¥${fmtInt(diffJpy)}) お得`;
+        } else {
+          el.savingsBadge.classList.add('higher');
+          el.savingsBadge.textContent = `初回より +${fmtInt(Math.abs(diffAed))} AED 高い`;
+        }
+      }
+
+      /**
+       * メイン再計算関数
+       * @param {string|null} sourceId - 現在ユーザーが編集中の入力欄ID（上書き防止用）
+       */
+      function recalculate(sourceId = null) {
+        const fx = Math.max(0.01, safeNum(state.fxRate, 43.0));
+        const goldAED = getGoldAed();
+        const vatMult = getVatMult();
+
+        // 地金ベース価格表示
+        const baseTotalAED = goldAED * vatMult;
+        const baseVatOnly = baseTotalAED - goldAED;
+
+        el.baseVatTag.textContent = state.includeVat ? 'VAT 5%込相当' : 'VAT 抜き（地金のみ）';
+        el.baseDisplayAed.textContent = fmtInt(baseTotalAED);
+        el.baseDisplayJpy.textContent = '¥' + fmtInt(baseTotalAED * fx);
+
+        if (state.includeVat) {
+          el.baseBreakdown.classList.remove('hidden');
+          el.baseNetAed.textContent = fmtInt(goldAED);
+          el.baseVatAed.textContent = fmtInt(baseVatOnly);
+          el.totalModeLabel.textContent = 'VAT 5%込 総額';
+        } else {
+          el.baseBreakdown.classList.add('hidden');
+          el.totalModeLabel.textContent = 'VAT 抜き 本体価格';
+        }
+
+        // 加工費 & 合計金額の算出
+        const makingPct = safeNum(state.makingPct, 0);
+        const makingAED = goldAED * (makingPct / 100);
+        const subtotalAED = goldAED + makingAED;
+        const totalAED = subtotalAED * vatMult;
+        const totalJPY = totalAED * fx;
+        const makingJPY = makingAED * fx;
+
+        // アクティブな入力欄以外を更新
+        setValIfNotSource(el.totalAed, Math.round(totalAED), sourceId);
+        setValIfNotSource(el.totalJpy, Math.round(totalJPY), sourceId);
+        setValIfNotSource(el.makingPct, Number(makingPct.toFixed(1)), sourceId);
+        setValIfNotSource(el.makingAed, Math.round(makingAED), sourceId);
+        setValIfNotSource(el.makingJpy, Math.round(makingJPY), sourceId);
+
+        if (sourceId !== 'makingSlider') {
+          const clampedSlider = Math.min(40, Math.max(0, makingPct));
+          el.makingSlider.value = clampedSlider;
+        }
+
+        // 評価バッジ・初回差額バッジ更新
+        updateEvalBadge(makingPct);
+        updateSavingsBadge(totalAED);
+
+        // 空港免税目安（VATの約85%還付）
+        if (state.includeVat) {
+          el.taxFreeRow.classList.remove('hidden');
+          const vatPart = totalAED - subtotalAED;
+          const netAfterTaxFreeAed = totalAED - (vatPart * 0.85);
+          el.taxFreeEstimate.textContent = `${fmtInt(netAfterTaxFreeAed)} AED (¥${fmtInt(netAfterTaxFreeAed * fx)})`;
+        } else {
+          el.taxFreeRow.classList.add('hidden');
+        }
+
+        // 日本帰国時の20万円免税枠チェック
+        const dutyLimit = 200000;
+        const remaining = dutyLimit - totalJPY;
+        if (remaining >= 0) {
+          el.dutyFreeStatus.className = 'duty-ok';
+          el.dutyFreeStatus.textContent = `枠内OK（残り ¥${fmtInt(remaining)}）`;
+        } else {
+          el.dutyFreeStatus.className = 'duty-warn';
+          el.dutyFreeStatus.textContent = `20万円超過（+¥${fmtInt(Math.abs(remaining))} / 要課税）`;
+        }
+      }
+
+      // =========================================
+      // イベントリスナー設定
+      // =========================================
+
+      // 設定アコーディオン開閉
+      el.toggleSettingsBtn.addEventListener('click', () => {
+        const isOpen = el.settingsPanel.classList.toggle('open');
+        el.toggleSettingsBtn.classList.toggle('open', isOpen);
+        el.toggleSettingsBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      // 為替レート変更
+      el.fxRate.addEventListener('input', (e) => {
+        const v = safeNum(e.target.value, 0);
+        if (v > 0) {
+          state.fxRate = v;
+          saveSettings();
+          updateSettingsUI('fxRate');
+          recalculate('fxRate');
+        }
+      });
+
+      // VATトグル変更
+      el.includeVat.addEventListener('change', (e) => {
+        state.includeVat = e.target.checked;
+        saveSettings();
+        updateSettingsUI();
+        recalculate();
+      });
+
+      // 24K自動計算トグル変更
+      el.autoCalcKarats.addEventListener('change', (e) => {
+        state.autoCalcKarats = e.target.checked;
+        if (state.autoCalcKarats) {
+          syncKaratsFrom24();
+        }
+        saveSettings();
+        updateSettingsUI();
+        recalculate();
+      });
+
+      function syncKaratsFrom24() {
+        const r24 = Math.max(0, safeNum(state.rates[24], 0));
+        state.rates[22] = Number((r24 * (22 / 24)).toFixed(1));
+        state.rates[21] = Number((r24 * (21 / 24)).toFixed(1));
+        state.rates[18] = Number((r24 * (18 / 24)).toFixed(1));
+      }
+
+      // 各純度単価の入力
+      el.rate24.addEventListener('input', (e) => {
+        state.rates[24] = Math.max(0, safeNum(e.target.value, 0));
+        if (state.autoCalcKarats) {
+          syncKaratsFrom24();
+        }
+        saveSettings();
+        updateSettingsUI('rate24');
+        recalculate('rate24');
+      });
+
+      [22, 21, 18].forEach((k) => {
+        const inputEl = el['rate' + k];
+        inputEl.addEventListener('input', (e) => {
+          state.rates[k] = Math.max(0, safeNum(e.target.value, 0));
+          // 個別編集したら自動で連動OFFにして手入力を尊重
+          if (state.autoCalcKarats) {
+            state.autoCalcKarats = false;
+            el.autoCalcKarats.checked = false;
+          }
+          saveSettings();
+          updateSettingsUI(inputEl.id);
+          recalculate(inputEl.id);
+        });
+      });
+
+      // 純度セグメント選択
+      el.segmentBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.karat = Number(btn.dataset.karat);
+          el.segmentBtns.forEach(b => b.classList.toggle('active', b === btn));
+          saveSettings();
+          updateSettingsUI();
+          recalculate();
+        });
+      });
+
+      // グラム数入力
+      el.gramsInput.addEventListener('input', (e) => {
+        state.grams = Math.max(0, safeNum(e.target.value, 0));
+        recalculate('gramsInput');
+      });
+
+      // グラム数クイック増減
+      el.quickGramBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = safeNum(btn.dataset.delta, 0);
+          state.grams = Math.max(0.1, Number((state.grams + delta).toFixed(2)));
+          el.gramsInput.value = state.grams;
+          recalculate();
+        });
+      });
+
+      // 合計金額（AED）入力 → 逆算
+      el.totalAed.addEventListener('input', (e) => {
+        const totalAed = safeNum(e.target.value, 0);
+        const goldAed = getGoldAed();
+        const subtotalAed = totalAed / getVatMult();
+        const makingAed = subtotalAed - goldAed;
+        state.makingPct = goldAed > 0 ? (makingAed / goldAed) * 100 : 0;
+        recalculate('totalAed');
+      });
+
+      // 合計金額（円）入力 → 逆算
+      el.totalJpy.addEventListener('input', (e) => {
+        const totalJpy = safeNum(e.target.value, 0);
+        const fx = Math.max(0.01, state.fxRate);
+        const totalAed = totalJpy / fx;
+        const goldAed = getGoldAed();
+        const subtotalAed = totalAed / getVatMult();
+        const makingAed = subtotalAed - goldAed;
+        state.makingPct = goldAed > 0 ? (makingAed / goldAed) * 100 : 0;
+        recalculate('totalJpy');
+      });
+
+      // 加工費（%）手入力
+      el.makingPct.addEventListener('input', (e) => {
+        state.makingPct = safeNum(e.target.value, 0);
+        recalculate('makingPct');
+      });
+
+      // 加工費スライダー
+      el.makingSlider.addEventListener('input', (e) => {
+        state.makingPct = safeNum(e.target.value, 0);
+        recalculate('makingSlider');
+      });
+
+      // 加工費プリセットボタン
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.makingPct = safeNum(btn.dataset.pct, 0);
+          recalculate();
+        });
+      });
+
+      // 加工費（AED）入力 → %と合計を連動更新
+      el.makingAed.addEventListener('input', (e) => {
+        const makingAed = safeNum(e.target.value, 0);
+        const goldAed = getGoldAed();
+        state.makingPct = goldAed > 0 ? (makingAed / goldAed) * 100 : 0;
+        recalculate('makingAed');
+      });
+
+      // 加工費（円）入力 → %と合計を連動更新
+      el.makingJpy.addEventListener('input', (e) => {
+        const makingJpy = safeNum(e.target.value, 0);
+        const fx = Math.max(0.01, state.fxRate);
+        const makingAed = makingJpy / fx;
+        const goldAed = getGoldAed();
+        state.makingPct = goldAed > 0 ? (makingAed / goldAed) * 100 : 0;
+        recalculate('makingJpy');
+      });
+
+      // 初回言い値メモ
+      el.memoInitBtn.addEventListener('click', () => {
+        const currentAed = safeNum(el.totalAed.value, 0);
+        if (currentAed > 0) {
+          state.initialQuoteAed = currentAed;
+          updateSavingsBadge(currentAed);
+        }
+      });
+
+      el.memoResetBtn.addEventListener('click', () => {
+        state.initialQuoteAed = null;
+        updateSavingsBadge(safeNum(el.totalAed.value, 0));
+      });
+
+      // =========================================
+      // 店員さん提示用 フルスクリーン画面
+      // =========================================
+      el.openPresentBtn.addEventListener('click', () => {
+        const currentAed = Math.max(0, safeNum(el.totalAed.value, 0));
+        const formatted = fmtInt(currentAed);
+        el.presentAmountText.textContent = formatted;
+        el.presentAmountJp.textContent = formatted;
+        el.presentVatText.textContent = state.includeVat
+          ? '(Including VAT / Tax included)'
+          : '(Before VAT)';
+        el.presentOverlay.classList.add('active');
+      });
+
+      el.closePresentBtn.addEventListener('click', () => {
+        el.presentOverlay.classList.remove('active');
+      });
+
+      el.cashOkToggle.addEventListener('change', (e) => {
+        el.presentCashBadge.classList.toggle('show', e.target.checked);
+      });
+
+      // =========================================
+      // 初期化
+      // =========================================
+      function init() {
+        loadSettings();
+        // 純度セグメントの初期アクティブ反映
+        el.segmentBtns.forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.karat) === state.karat);
+        });
+        el.gramsInput.value = state.grams;
+        updateSettingsUI();
+        recalculate();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
