@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dubai Gold Souk Negotiator</title>
+  <title>Gold Souk Bargain</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --card-sub: #222630;
-      --border: #2e3442;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --gold: #f5b942;
-      --gold-dark: #c98e1d;
-      --green: #34d399;
-      --red: #f87171;
-      --blue: #60a5fa;
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --sub: #f0f2f5;
+      --border: #e2e6ec;
+      --text: #111827;
+      --muted: #6b7280;
+      --gold: #c68a15;
+      --gold-bg: #fef8e7;
+      --gold-border: #eab308;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
     }
     * {
       box-sizing: border-box;
@@ -27,52 +28,71 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 12px 12px 96px;
+      padding: 12px 12px 92px;
       line-height: 1.4;
     }
     .container {
-      max-width: 480px;
+      max-width: 460px;
       margin: 0 auto;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    header h1 {
-      font-size: 16px;
-      margin: 0;
-      color: var(--gold);
-      letter-spacing: 0.3px;
-    }
-    .badge-save {
-      font-size: 11px;
-      color: var(--green);
-      background: rgba(52, 211, 153, 0.12);
-      padding: 3px 8px;
-      border-radius: 999px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
+      padding: 14px;
       margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    .card-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 8px;
+    /* 折りたたみヘッダー */
+    .acc-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .acc-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .acc-summary {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .acc-chevron {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 8px;
+      background: var(--sub);
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .acc-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .acc-body.collapsed {
+      display: none;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
     }
     .row {
       display: flex;
       gap: 8px;
-      align-items: center;
+      align-items: flex-end;
     }
     .col {
       flex: 1;
@@ -81,80 +101,140 @@
     label {
       display: block;
       font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
-    }
-    input[type="number"] {
-      width: 100%;
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 16px;
-      font-weight: 600;
-      outline: none;
-    }
-    input[type="number"]:focus {
-      border-color: var(--gold);
     }
     .input-wrap {
       position: relative;
     }
-    .input-unit {
+    input[type="number"] {
+      width: 100%;
+      background: var(--sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 38px 10px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"]:focus {
+      background: #fff;
+      border-color: var(--gold);
+    }
+    .unit {
       position: absolute;
       right: 10px;
       top: 50%;
       transform: translateY(-50%);
       font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
       pointer-events: none;
     }
-    .input-wrap input {
-      padding-right: 42px;
+    .karat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
     }
+    .karat-grid input {
+      padding: 8px 30px 8px 8px;
+      font-size: 14px;
+    }
+    .karat-grid .unit {
+      right: 7px;
+      font-size: 10px;
+    }
+    .btn-mini {
+      background: var(--sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-done {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    /* 純度タブ */
     .karat-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-top: 8px;
+      margin-bottom: 10px;
     }
     .karat-btn {
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: var(--sub);
+      border: 1.5px solid transparent;
       border-radius: 10px;
-      padding: 7px 4px;
+      padding: 8px 4px;
       text-align: center;
       cursor: pointer;
-    }
-    .karat-btn.active {
-      background: rgba(245, 185, 66, 0.16);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-    .karat-btn .k-label {
-      font-size: 12px;
-      font-weight: 700;
-      display: block;
-    }
-    .karat-btn .k-rate {
-      font-size: 10px;
-      color: var(--muted);
-      display: block;
-      margin-top: 2px;
-    }
-    .karat-btn.active .k-rate {
       color: var(--text);
     }
-    .seg-toggle {
+    .karat-btn.active {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+    .karat-btn .k-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .karat-btn .k-val {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .karat-btn.active .k-val {
+      color: var(--text);
+      font-weight: 600;
+    }
+    /* 原価バー */
+    .melt-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--gold-bg);
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .melt-bar strong {
+      font-size: 14px;
+      color: var(--gold);
+    }
+    /* 税込・税抜スイッチ */
+    .seg {
       display: inline-flex;
-      background: var(--card-sub);
-      border: 1px solid var(--border);
+      background: var(--sub);
       border-radius: 8px;
       padding: 2px;
+      border: 1px solid var(--border);
     }
-    .seg-btn {
+    .seg button {
       border: none;
       background: transparent;
       color: var(--muted);
@@ -164,314 +244,341 @@
       border-radius: 6px;
       cursor: pointer;
     }
-    .seg-btn.active {
-      background: var(--gold);
-      color: #111;
+    .seg button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
-    .melt-box {
-      background: var(--card-sub);
-      border-radius: 10px;
-      padding: 8px 10px;
+    /* スライダー＆プリセット */
+    .slider-wrap {
+      margin: 10px 0 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      height: 6px;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      background: var(--sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn:active {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+    .highlight-input input {
+      background: #fffdf7;
+      border: 1.5px solid var(--gold-border);
+      font-size: 18px;
+    }
+    .sub-info {
       margin-top: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
+      color: var(--muted);
     }
-    .melt-val {
-      font-weight: 700;
-      color: var(--gold);
-      font-size: 14px;
-    }
-    .presets {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      margin: 8px 0;
-    }
-    .preset-btn {
-      background: var(--card-sub);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 0;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .preset-btn:active {
-      background: var(--gold);
-      color: #111;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--gold);
-      margin: 6px 0 2px;
-    }
-    .tax-pair {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px dashed var(--border);
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-    }
-    .tax-pair span strong {
-      color: var(--text);
-    }
-    .diff-pill {
+    .diff-badge {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(52, 211, 153, 0.15);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--green-bg);
       color: var(--green);
     }
-    .footer-bar {
+    .diff-badge.plus {
+      background: #fef2f2;
+      color: var(--red);
+    }
+    /* 固定フッター */
+    .footer {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(15, 17, 21, 0.94);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
       padding: 10px 12px;
     }
     .footer-inner {
-      max-width: 480px;
+      max-width: 460px;
       margin: 0 auto;
     }
-    .btn-show {
+    .btn-offer {
       width: 100%;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #111;
+      background: var(--gold);
+      color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 13px;
+      padding: 14px;
       font-size: 16px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(245, 185, 66, 0.25);
     }
-    /* 店員提示用フルスクリーン */
-    .offer-modal {
+    /* 店員提示画面（裏情報なし） */
+    .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: #0a0b0e;
+      background: #111827;
+      color: #fff;
       z-index: 999;
       padding: 20px;
       flex-direction: column;
       justify-content: space-between;
       text-align: center;
     }
-    .offer-modal.open {
+    .modal.open {
       display: flex;
     }
-    .offer-top {
+    .modal-top {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      justify-content: flex-end;
     }
     .btn-close {
-      background: var(--card-sub);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
       border-radius: 10px;
       padding: 8px 14px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    .offer-center {
+    .modal-center {
       margin: auto 0;
     }
-    .offer-msg {
+    .modal-sub {
       font-size: 20px;
       color: #d1d5db;
-      margin-bottom: 14px;
       font-weight: 600;
     }
-    .offer-price {
-      font-size: 46px;
+    .modal-price {
+      font-size: 52px;
       font-weight: 900;
-      color: var(--gold);
+      color: #fbbf24;
+      margin: 12px 0;
       letter-spacing: -0.5px;
       line-height: 1.1;
     }
-    .offer-tax-tag {
+    .modal-tag {
       display: inline-block;
       margin-top: 14px;
       padding: 6px 14px;
       border-radius: 999px;
+      border: 1px solid #fbbf24;
+      color: #fbbf24;
       font-size: 14px;
       font-weight: 700;
-      background: rgba(245, 185, 66, 0.16);
-      color: var(--gold);
-      border: 1px solid var(--gold);
     }
-    .offer-cash {
+    .modal-cash {
       margin-top: 12px;
-      font-size: 15px;
-      color: var(--green);
+      color: #34d399;
+      font-size: 16px;
       font-weight: 700;
     }
-    .offer-controls {
+    .modal-tools {
       display: flex;
-      gap: 8px;
       justify-content: center;
+      gap: 8px;
       flex-wrap: wrap;
+      opacity: 0.75;
     }
-    .toggle-chip {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 10px;
+    .modal-chip {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 7px 11px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
-    .toggle-chip.active {
-      border-color: var(--green);
-      color: var(--green);
+    .modal-chip.active {
+      border-color: #34d399;
+      color: #34d399;
     }
   </style>
 </head>
 <body>
 <div class="container">
-  <header>
-    <h1>🇦🇪 Gold Souk 交渉ツール</h1>
-    <span class="badge-save" id="saveStatus">自動保存済</span>
-  </header>
 
-  <!-- 1. 事前設定：為替＆金単価 -->
+  <!-- ① 本日の相場設定（折りたたみ可能） -->
   <div class="card">
-    <div class="card-title">
-      <span>① 本日の相場設定（すべて税抜基準）</span>
-      <span style="font-size:10px; color:var(--muted);">公式ボードの価格を入力</span>
+    <div class="acc-header" id="accHeader">
+      <div>
+        <div class="acc-title">① 本日の相場設定</div>
+        <div class="acc-summary" id="accSummary">1 AED = 43.5円 / 24K: 480 AED</div>
+      </div>
+      <span class="acc-chevron" id="accChevron">開く ▼</span>
     </div>
-    <div class="row">
-      <div class="col">
-        <label>為替 (1 AED = 円)</label>
-        <div class="input-wrap">
-          <input type="number" id="fxRate" step="0.01" value="43.5" />
-          <span class="input-unit">円</span>
+
+    <div class="acc-body" id="accBody">
+      <div class="row">
+        <div class="col">
+          <label>為替レート</label>
+          <div class="input-wrap">
+            <input type="number" id="fxRate" step="0.01" value="43.5" />
+            <span class="unit">円/AED</span>
+          </div>
+        </div>
+        <div class="col">
+          <label>24K 単価 (税抜)</label>
+          <div class="input-wrap">
+            <input type="number" id="rate24" step="0.25" value="480" />
+            <span class="unit">AED/g</span>
+          </div>
         </div>
       </div>
-      <div class="col">
-        <label>24K 金単価 (AED/g)</label>
-        <div class="input-wrap">
-          <input type="number" id="rate24k" step="0.1" value="480" />
-          <span class="input-unit">AED</span>
+
+      <div class="section-head" style="margin-top:10px; margin-bottom:4px;">
+        <label style="margin:0;">各純度の単価（自動計算・個別上書き可）</label>
+        <button type="button" class="btn-mini" id="resetRatioBtn">割合で再計算</button>
+      </div>
+      <div class="karat-grid">
+        <div>
+          <label>22K</label>
+          <div class="input-wrap">
+            <input type="number" id="rate22" step="0.25" />
+            <span class="unit">AED</span>
+          </div>
         </div>
+        <div>
+          <label>21K</label>
+          <div class="input-wrap">
+            <input type="number" id="rate21" step="0.25" />
+            <span class="unit">AED</span>
+          </div>
+        </div>
+        <div>
+          <label>18K</label>
+          <div class="input-wrap">
+            <input type="number" id="rate18" step="0.25" />
+            <span class="unit">AED</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-done" id="closeAccBtn">設定を閉じて交渉へ</button>
+    </div>
+  </div>
+
+  <!-- ② 商品スペック ＆ 店員の言い値 -->
+  <div class="card">
+    <div class="section-head">
+      <span class="section-title">② 商品の重さ ＆ 店員の言い値</span>
+      <div class="seg" id="askTaxSeg">
+        <button type="button" class="active" data-tax="inc">税込(5%)</button>
+        <button type="button" data-tax="exc">税抜</button>
       </div>
     </div>
 
     <div class="karat-tabs">
-      <button type="button" class="karat-btn" data-k="24" data-ratio="1">
-        <span class="k-label">24K</span>
-        <span class="k-rate" id="dispRate24">-</span>
+      <button type="button" class="karat-btn" data-k="24">
+        <span class="k-name">24K</span>
+        <span class="k-val" id="tabVal24">-</span>
       </button>
-      <button type="button" class="karat-btn active" data-k="22" data-ratio="0.9167">
-        <span class="k-label">22K</span>
-        <span class="k-rate" id="dispRate22">-</span>
+      <button type="button" class="karat-btn active" data-k="22">
+        <span class="k-name">22K</span>
+        <span class="k-val" id="tabVal22">-</span>
       </button>
-      <button type="button" class="karat-btn" data-k="21" data-ratio="0.875">
-        <span class="k-label">21K</span>
-        <span class="k-rate" id="dispRate21">-</span>
+      <button type="button" class="karat-btn" data-k="21">
+        <span class="k-name">21K</span>
+        <span class="k-val" id="tabVal21">-</span>
       </button>
-      <button type="button" class="karat-btn" data-k="18" data-ratio="0.75">
-        <span class="k-label">18K</span>
-        <span class="k-rate" id="dispRate18">-</span>
+      <button type="button" class="karat-btn" data-k="18">
+        <span class="k-name">18K</span>
+        <span class="k-val" id="tabVal18">-</span>
       </button>
     </div>
 
-    <div class="row" style="margin-top:8px;">
-      <div class="col">
-        <label>選択中の単価 (手入力変更可)</label>
-        <div class="input-wrap">
-          <input type="number" id="activeKaratRate" step="0.1" />
-          <span class="input-unit">AED/g</span>
-        </div>
-      </div>
-      <div class="col">
-        <label>重さ (グラム)</label>
-        <div class="input-wrap">
-          <input type="number" id="weight" step="0.01" value="5.0" />
-          <span class="input-unit">g</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="melt-box">
-      <span>地金のみの価値 (税抜原価)</span>
-      <span class="melt-val" id="meltDisplay">2,200 AED (95,700円)</span>
-    </div>
-  </div>
-
-  <!-- 2. 店員さんの最初の言い値 -->
-  <div class="card">
-    <div class="card-title">
-      <span>② 店員さんの言い値（相手がどちらで言ったか選択）</span>
-      <div class="seg-toggle" id="askTaxToggle">
-        <button type="button" class="seg-btn active" data-tax="inc">税込(VAT5%込)</button>
-        <button type="button" class="seg-btn" data-tax="exc">税抜(VAT抜)</button>
-      </div>
-    </div>
     <div class="row">
-      <div class="col">
-        <label>店員の提示額 (AED)</label>
+      <div class="col" style="flex:0.8;">
+        <label>グラム数</label>
         <div class="input-wrap">
-          <input type="number" id="askAed" step="1" placeholder="例: 2650" />
-          <span class="input-unit">AED</span>
+          <input type="number" id="weight" step="0.01" value="5" />
+          <span class="unit">g</span>
         </div>
       </div>
-      <div class="col">
-        <label>日本円換算</label>
+      <div class="col" style="flex:1.1;">
+        <label>店員の言い値 (AED)</label>
         <div class="input-wrap">
-          <input type="number" id="askJpy" step="10" placeholder="自動計算" />
-          <span class="input-unit">円</span>
+          <input type="number" id="askAed" step="1" placeholder="聞いた額" />
+          <span class="unit">AED</span>
+        </div>
+      </div>
+      <div class="col" style="flex:1.1;">
+        <label>言い値 (円)</label>
+        <div class="input-wrap">
+          <input type="number" id="askJpy" step="10" placeholder="自動" />
+          <span class="unit">円</span>
         </div>
       </div>
     </div>
-    <div class="melt-box" style="margin-top:8px;">
-      <span>言い値に含まれる加工費</span>
-      <span id="askMakingResult" style="font-weight:700; color:var(--red);">言い値を入力してください</span>
+
+    <div class="melt-bar">
+      <span>地金のみの原価 (税抜)</span>
+      <strong id="meltDisp">2,200 AED (95,700円)</strong>
     </div>
   </div>
 
-  <!-- 3. 目標・値切り交渉ライン -->
+  <!-- ③ 加工費の確認 ＆ 値下げ交渉 -->
   <div class="card">
-    <div class="card-title">
-      <span>③ こちらの交渉ライン（加工費を調整）</span>
-      <div class="seg-toggle" id="targetTaxToggle">
-        <button type="button" class="seg-btn active" data-tax="inc">税込で提示</button>
-        <button type="button" class="seg-btn" data-tax="exc">税抜で提示</button>
+    <div class="section-head">
+      <span class="section-title">③ 加工費の調整 ＆ 提示額</span>
+      <div class="seg" id="targetTaxSeg">
+        <button type="button" class="active" data-tax="inc">税込(5%)</button>
+        <button type="button" data-tax="exc">税抜</button>
       </div>
     </div>
 
     <div class="row">
-      <div class="col">
+      <div class="col" style="flex:0.85;">
         <label>加工費 (%)</label>
         <div class="input-wrap">
-          <input type="number" id="makingPct" step="0.5" value="8" />
-          <span class="input-unit">%</span>
+          <input type="number" id="makingPct" step="0.5" value="10" />
+          <span class="unit">%</span>
         </div>
       </div>
       <div class="col">
-        <label>加工費 (AED・税抜)</label>
+        <label>加工費 (AED)</label>
         <div class="input-wrap">
           <input type="number" id="makingAed" step="1" />
-          <span class="input-unit">AED</span>
+          <span class="unit">AED</span>
+        </div>
+      </div>
+      <div class="col">
+        <label>加工費 (円)</label>
+        <div class="input-wrap">
+          <input type="number" id="makingJpy" step="10" />
+          <span class="unit">円</span>
         </div>
       </div>
     </div>
 
-    <input type="range" id="makingSlider" min="0" max="30" step="0.5" value="8" />
+    <div class="slider-wrap">
+      <input type="range" id="makingSlider" min="0" max="30" step="0.5" value="10" />
+    </div>
 
     <div class="presets">
       <button type="button" class="preset-btn" data-pct="3">3%</button>
@@ -481,408 +588,441 @@
       <button type="button" class="preset-btn" data-pct="15">15%</button>
     </div>
 
-    <div class="row" style="margin-top:8px;">
+    <div class="divider"></div>
+
+    <div class="row highlight-input">
       <div class="col">
-        <label id="targetAedLabel">提示する合計額 (AED・税込)</label>
+        <label id="targetLabel">交渉・提示額 (AED・税込)</label>
         <div class="input-wrap">
           <input type="number" id="targetAed" step="1" />
-          <span class="input-unit">AED</span>
+          <span class="unit">AED</span>
         </div>
       </div>
       <div class="col">
-        <label>日本円換算</label>
+        <label>交渉・提示額 (円)</label>
         <div class="input-wrap">
           <input type="number" id="targetJpy" step="10" />
-          <span class="input-unit">円</span>
+          <span class="unit">円</span>
         </div>
       </div>
     </div>
 
-    <!-- 税込・税抜の両方を常に同時表示 -->
-    <div class="tax-pair">
-      <span>税抜: <strong id="bothExc">- AED</strong></span>
-      <span>税込(5%): <strong id="bothInc">- AED</strong></span>
-    </div>
-
-    <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-size:11px; color:var(--muted);">言い値からの値引き幅</span>
-      <span class="diff-pill" id="discountInfo">言い値入力で差額表示</span>
+    <div class="sub-info">
+      <span id="bothTaxDisp">税抜: - AED / 税込: - AED</span>
+      <span class="diff-badge" id="diffBadge" style="display:none;"></span>
     </div>
   </div>
+
 </div>
 
 <!-- 下部固定：提示ボタン -->
-<div class="footer-bar">
+<div class="footer">
   <div class="footer-inner">
-    <button type="button" class="btn-show" id="openOfferBtn">📱 店員さんに提示する画面を開く</button>
+    <button type="button" class="btn-offer" id="openOfferBtn">提示する</button>
   </div>
 </div>
 
-<!-- 店員提示用フルスクリーンモーダル -->
-<div class="offer-modal" id="offerModal">
-  <div class="offer-top">
-    <span style="font-size:12px; color:var(--muted);">Customer Offer Screen</span>
+<!-- 店員提示用フルスクリーン -->
+<div class="modal" id="offerModal">
+  <div class="modal-top">
     <button type="button" class="btn-close" id="closeOfferBtn">✕ 戻る</button>
   </div>
 
-  <div class="offer-center">
-    <div class="offer-msg">Could you please make it</div>
-    <div class="offer-price" id="modalPrice">2,495 AED</div>
-    <div class="offer-msg" style="margin-top:10px;">? 🙇‍♂️</div>
-    <div class="offer-tax-tag" id="modalTaxTag">Including 5% VAT (Total)</div>
-    <div class="offer-cash" id="modalCashTag" style="display:none;">💵 Cash Payment OK</div>
+  <div class="modal-center">
+    <div class="modal-sub">Could you please make it</div>
+    <div class="modal-price" id="modalPrice">2,425 AED</div>
+    <div class="modal-sub">? 🙇‍♂️</div>
+    <div class="modal-tag" id="modalTaxTag">Including 5% VAT</div>
+    <div class="modal-cash" id="modalCashTag" style="display:none;">💵 Cash Payment OK</div>
   </div>
 
-  <div class="offer-controls">
-    <button type="button" class="toggle-chip" id="modalTaxSwitch">税込 / 税抜 切替</button>
-    <button type="button" class="toggle-chip" id="modalCashSwitch">💵 Cash OK 表示</button>
-    <button type="button" class="toggle-chip" id="modalRoundBtn">端数切捨て (10AED単位)</button>
+  <div class="modal-tools">
+    <button type="button" class="modal-chip" id="modalRoundBtn">端数切捨て(10単位)</button>
+    <button type="button" class="modal-chip" id="modalTaxBtn">税込/税抜 切替</button>
+    <button type="button" class="modal-chip" id="modalCashBtn">💵 Cash OK</button>
   </div>
 </div>
 
 <script>
-  const VAT_RATE = 1.05;
+  const VAT = 1.05;
   let selectedKarat = "22";
-  let askTaxMode = "inc";    // "inc" = 税込, "exc" = 税抜
-  let targetTaxMode = "inc"; // "inc" = 税込, "exc" = 税抜
+  let askTaxMode = "inc";
+  let targetTaxMode = "inc";
   let showCash = false;
 
-  const el = (id) => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
 
-  const fxRateEl = el("fxRate");
-  const rate24kEl = el("rate24k");
-  const activeKaratRateEl = el("activeKaratRate");
-  const weightEl = el("weight");
-  const askAedEl = el("askAed");
-  const askJpyEl = el("askJpy");
-  const makingPctEl = el("makingPct");
-  const makingAedEl = el("makingAed");
-  const makingSliderEl = el("makingSlider");
-  const targetAedEl = el("targetAed");
-  const targetJpyEl = el("targetJpy");
+  const fxEl = $("fxRate");
+  const r24El = $("rate24");
+  const r22El = $("rate22");
+  const r21El = $("rate21");
+  const r18El = $("rate18");
+  const weightEl = $("weight");
+  const askAedEl = $("askAed");
+  const askJpyEl = $("askJpy");
+  const pctEl = $("makingPct");
+  const mkAedEl = $("makingAed");
+  const mkJpyEl = $("makingJpy");
+  const sliderEl = $("makingSlider");
+  const tgtAedEl = $("targetAed");
+  const tgtJpyEl = $("targetJpy");
 
-  function fmt(num, digits = 0) {
-    if (isNaN(num) || !isFinite(num)) return "0";
-    return Number(num.toFixed(digits)).toLocaleString("en-US", {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits
-    });
+  const fmt = (n, d = 0) =>
+    isNaN(n) || !isFinite(n)
+      ? "0"
+      : Number(n.toFixed(d)).toLocaleString("en-US", {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d
+        });
+
+  function setAccOpen(open) {
+    $("accBody").classList.toggle("collapsed", !open);
+    $("accChevron").textContent = open ? "閉じる ▲" : "変更 ▼";
   }
 
   function savePrefs() {
-    const data = {
-      fxRate: fxRateEl.value,
-      rate24k: rate24kEl.value,
-      selectedKarat,
-      weight: weightEl.value,
-      askTaxMode,
-      targetTaxMode
-    };
-    localStorage.setItem("goldSoukPrefsV2", JSON.stringify(data));
-    const st = el("saveStatus");
-    st.textContent = "保存完了";
-    setTimeout(() => (st.textContent = "自動保存済"), 1000);
+    localStorage.setItem(
+      "goldSoukSimpleV3",
+      JSON.stringify({
+        fx: fxEl.value,
+        r24: r24El.value,
+        r22: r22El.value,
+        r21: r21El.value,
+        r18: r18El.value,
+        selectedKarat,
+        weight: weightEl.value,
+        askTaxMode,
+        targetTaxMode
+      })
+    );
   }
 
   function loadPrefs() {
-    const raw = localStorage.getItem("goldSoukPrefsV2");
-    if (!raw) return;
+    const raw = localStorage.getItem("goldSoukSimpleV3");
+    if (!raw) {
+      applyRatiosFrom24();
+      setAccOpen(true); // 初回は開く
+      return;
+    }
     try {
       const d = JSON.parse(raw);
-      if (d.fxRate) fxRateEl.value = d.fxRate;
-      if (d.rate24k) rate24kEl.value = d.rate24k;
+      if (d.fx) fxEl.value = d.fx;
+      if (d.r24) r24El.value = d.r24;
+      if (d.r22) r22El.value = d.r22;
+      if (d.r21) r21El.value = d.r21;
+      if (d.r18) r18El.value = d.r18;
       if (d.selectedKarat) selectedKarat = d.selectedKarat;
       if (d.weight) weightEl.value = d.weight;
       if (d.askTaxMode) askTaxMode = d.askTaxMode;
       if (d.targetTaxMode) targetTaxMode = d.targetTaxMode;
-    } catch (e) {}
+      setAccOpen(false); // 設定済みなら折りたたんでスタート
+    } catch {
+      applyRatiosFrom24();
+      setAccOpen(true);
+    }
   }
 
-  function updateKaratRates(keepActiveCustom = false) {
-    const r24 = parseFloat(rate24kEl.value) || 0;
-    const rates = {
-      "24": r24,
-      "22": r24 * (22 / 24),
-      "21": r24 * (21 / 24),
-      "18": r24 * (18 / 24)
+  function applyRatiosFrom24() {
+    const v24 = parseFloat(r24El.value) || 0;
+    r22El.value = (v24 * (22 / 24)).toFixed(2).replace(/\.00$/, "");
+    r21El.value = (v24 * (21 / 24)).toFixed(2).replace(/\.00$/, "");
+    r18El.value = (v24 * (18 / 24)).toFixed(2).replace(/\.00$/, "");
+  }
+
+  function getActiveRate() {
+    const map = {
+      "24": parseFloat(r24El.value) || 0,
+      "22": parseFloat(r22El.value) || 0,
+      "21": parseFloat(r21El.value) || 0,
+      "18": parseFloat(r18El.value) || 0
     };
-    el("dispRate24").textContent = fmt(rates["24"], 1);
-    el("dispRate22").textContent = fmt(rates["22"], 1);
-    el("dispRate21").textContent = fmt(rates["21"], 1);
-    el("dispRate18").textContent = fmt(rates["18"], 1);
+    return map[selectedKarat] || 0;
+  }
 
-    document.querySelectorAll(".karat-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.k === selectedKarat);
+  function getMelt() {
+    return getActiveRate() * (parseFloat(weightEl.value) || 0);
+  }
+
+  function updateHeaderAndTabs() {
+    const fx = parseFloat(fxEl.value) || 0;
+    $("accSummary").textContent = `1 AED = ${fx}円 / 24K: ${r24El.value || 0} AED`;
+    $("tabVal24").textContent = r24El.value || "-";
+    $("tabVal22").textContent = r22El.value || "-";
+    $("tabVal21").textContent = r21El.value || "-";
+    $("tabVal18").textContent = r18El.value || "-";
+    document.querySelectorAll(".karat-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.k === selectedKarat);
     });
-
-    if (!keepActiveCustom) {
-      activeKaratRateEl.value = (rates[selectedKarat] || 0).toFixed(1);
-    }
+    const melt = getMelt();
+    $("meltDisp").textContent = `${fmt(melt, 0)} AED (${fmt(melt * fx, 0)}円)`;
   }
 
-  function getMeltAed() {
-    const unit = parseFloat(activeKaratRateEl.value) || 0;
-    const w = parseFloat(weightEl.value) || 0;
-    return unit * w;
+  function updateSegUI() {
+    document.querySelectorAll("#askTaxSeg button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tax === askTaxMode);
+    });
+    document.querySelectorAll("#targetTaxSeg button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tax === targetTaxMode);
+    });
+    $("targetLabel").textContent =
+      targetTaxMode === "inc" ? "交渉・提示額 (AED・税込)" : "交渉・提示額 (AED・税抜)";
   }
 
-  function updateMeltAndAsk() {
-    const fx = parseFloat(fxRateEl.value) || 0;
-    const melt = getMeltAed();
-    el("meltDisplay").textContent = `${fmt(melt, 0)} AED (${fmt(melt * fx, 0)}円)`;
-
-    // 言い値逆算
-    const askRaw = parseFloat(askAedEl.value);
-    if (!isNaN(askRaw) && askRaw > 0 && melt > 0) {
-      const askExc = askTaxMode === "inc" ? askRaw / VAT_RATE : askRaw;
-      const askMaking = askExc - melt;
-      const askPct = (askMaking / melt) * 100;
-      const sign = askMaking >= 0 ? "+" : "";
-      el("askMakingResult").textContent =
-        `${sign}${fmt(askMaking, 0)} AED (${sign}${askPct.toFixed(1)}%)`;
-      el("askMakingResult").style.color = askPct > 12 ? "var(--red)" : "var(--green)";
-    } else {
-      el("askMakingResult").textContent = "言い値を入力してください";
-      el("askMakingResult").style.color = "var(--muted)";
-    }
+  function setSliderValue(pct) {
+    const maxVal = pct > 30 ? Math.ceil(pct / 10) * 10 : 30;
+    sliderEl.max = maxVal;
+    sliderEl.value = Math.max(0, Math.min(maxVal, pct));
   }
 
-  // 加工費%を起点にすべて再計算
-  function recalcFromPct() {
-    const fx = parseFloat(fxRateEl.value) || 0;
-    const melt = getMeltAed();
-    const pct = parseFloat(makingPctEl.value) || 0;
-    makingSliderEl.value = Math.min(30, Math.max(0, pct));
-
-    const mkAed = melt * (pct / 100);
-    makingAedEl.value = Math.round(mkAed);
-
-    const totalExc = melt + mkAed;
-    const totalInc = totalExc * VAT_RATE;
-
-    const shownTarget = targetTaxMode === "inc" ? totalInc : totalExc;
-    targetAedEl.value = Math.round(shownTarget);
-    targetJpyEl.value = Math.round(shownTarget * fx);
-
-    updateBothAndDiff(totalExc, totalInc);
-  }
-
-  // 加工費(AED)を起点に再計算
-  function recalcFromMakingAed() {
-    const fx = parseFloat(fxRateEl.value) || 0;
-    const melt = getMeltAed();
-    const mkAed = parseFloat(makingAedEl.value) || 0;
+  // 共通描画（加工費AEDを基準に③とモーダルを同期）
+  function renderTargetFromMaking(mkAed, source = "") {
+    const fx = parseFloat(fxEl.value) || 0;
+    const melt = getMelt();
     const pct = melt > 0 ? (mkAed / melt) * 100 : 0;
 
-    makingPctEl.value = pct.toFixed(1);
-    makingSliderEl.value = Math.min(30, Math.max(0, pct));
+    if (source !== "pct") pctEl.value = Number(pct.toFixed(1));
+    if (source !== "mkAed") mkAedEl.value = Math.round(mkAed);
+    if (source !== "mkJpy") mkJpyEl.value = Math.round(mkAed * fx);
+    if (source !== "slider") setSliderValue(pct);
 
     const totalExc = melt + mkAed;
-    const totalInc = totalExc * VAT_RATE;
-    const shownTarget = targetTaxMode === "inc" ? totalInc : totalExc;
+    const totalInc = totalExc * VAT;
+    const shownAed = targetTaxMode === "inc" ? totalInc : totalExc;
 
-    targetAedEl.value = Math.round(shownTarget);
-    targetJpyEl.value = Math.round(shownTarget * fx);
+    if (source !== "tgtAed") tgtAedEl.value = Math.round(shownAed);
+    if (source !== "tgtJpy") tgtJpyEl.value = Math.round(shownAed * fx);
 
-    updateBothAndDiff(totalExc, totalInc);
-  }
+    $("bothTaxDisp").textContent = `税抜: ${fmt(totalExc, 0)} AED / 税込: ${fmt(totalInc, 0)} AED`;
 
-  // 目標合計額(AED)を起点に逆算
-  function recalcFromTargetAed() {
-    const fx = parseFloat(fxRateEl.value) || 0;
-    const melt = getMeltAed();
-    const tAed = parseFloat(targetAedEl.value) || 0;
-
-    targetJpyEl.value = Math.round(tAed * fx);
-
-    const totalExc = targetTaxMode === "inc" ? tAed / VAT_RATE : tAed;
-    const totalInc = totalExc * VAT_RATE;
-    const mkAed = totalExc - melt;
-    const pct = melt > 0 ? (mkAed / melt) * 100 : 0;
-
-    makingAedEl.value = Math.round(mkAed);
-    makingPctEl.value = pct.toFixed(1);
-    makingSliderEl.value = Math.min(30, Math.max(0, pct));
-
-    updateBothAndDiff(totalExc, totalInc);
-  }
-
-  function updateBothAndDiff(totalExc, totalInc) {
-    const fx = parseFloat(fxRateEl.value) || 0;
-    el("bothExc").textContent = `${fmt(totalExc, 0)} AED`;
-    el("bothInc").textContent = `${fmt(totalInc, 0)} AED`;
-
-    el("targetAedLabel").textContent =
-      targetTaxMode === "inc" ? "提示する合計額 (AED・税込)" : "提示する合計額 (AED・税抜)";
-
-    // 言い値との差額比較（同じ税基準に揃えて比較）
+    // 言い値との差額計算
     const askRaw = parseFloat(askAedEl.value);
+    const badge = $("diffBadge");
     if (!isNaN(askRaw) && askRaw > 0) {
-      const askSameBasis =
+      const askSameTax =
         askTaxMode === targetTaxMode
           ? askRaw
           : targetTaxMode === "inc"
-          ? askRaw * VAT_RATE
-          : askRaw / VAT_RATE;
-      const currentTarget = parseFloat(targetAedEl.value) || 0;
-      const diffAed = askSameBasis - currentTarget;
-      const diffJpy = diffAed * fx;
-      if (diffAed > 0) {
-        el("discountInfo").textContent = `-${fmt(diffAed, 0)} AED (-${fmt(diffJpy, 0)}円) お得`;
-        el("discountInfo").style.background = "rgba(52, 211, 153, 0.15)";
-        el("discountInfo").style.color = "var(--green)";
+          ? askRaw * VAT
+          : askRaw / VAT;
+      const diff = shownAed - askSameTax;
+      if (Math.abs(diff) < 1) {
+        badge.style.display = "inline-block";
+        badge.className = "diff-badge";
+        badge.textContent = "言い値と同じ";
+      } else if (diff < 0) {
+        badge.style.display = "inline-block";
+        badge.className = "diff-badge";
+        badge.textContent = `${fmt(diff, 0)} AED (${fmt(diff * fx, 0)}円)`;
       } else {
-        el("discountInfo").textContent = `言い値より +${fmt(Math.abs(diffAed), 0)} AED`;
-        el("discountInfo").style.background = "rgba(248, 113, 113, 0.15)";
-        el("discountInfo").style.color = "var(--red)";
+        badge.style.display = "inline-block";
+        badge.className = "diff-badge plus";
+        badge.textContent = `+${fmt(diff, 0)} AED`;
       }
     } else {
-      el("discountInfo").textContent = "言い値入力で差額表示";
+      badge.style.display = "none";
     }
-    syncModalContent();
+
+    syncModal();
   }
 
-  function syncTaxButtons() {
-    document.querySelectorAll("#askTaxToggle .seg-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tax === askTaxMode);
+  // ② 店員の言い値 → ③ へ即座に反映
+  function applyAskToTarget() {
+    const askRaw = parseFloat(askAedEl.value);
+    if (isNaN(askRaw) || askRaw <= 0) return;
+    const melt = getMelt();
+    const askExc = askTaxMode === "inc" ? askRaw / VAT : askRaw;
+    const mkAed = askExc - melt;
+    renderTargetFromMaking(mkAed, "ask");
+  }
+
+  function syncModal() {
+    const val = parseFloat(tgtAedEl.value) || 0;
+    $("modalPrice").textContent = `${fmt(val, 0)} AED`;
+    $("modalTaxTag").textContent =
+      targetTaxMode === "inc" ? "Including 5% VAT" : "Excluding VAT";
+    $("modalCashTag").style.display = showCash ? "block" : "none";
+    $("modalCashBtn").classList.toggle("active", showCash);
+  }
+
+  // --- イベントリスナー ---
+  $("accHeader").addEventListener("click", () => {
+    const isCollapsed = $("accBody").classList.contains("collapsed");
+    setAccOpen(isCollapsed);
+  });
+  $("closeAccBtn").addEventListener("click", () => {
+    savePrefs();
+    setAccOpen(false);
+  });
+
+  $("resetRatioBtn").addEventListener("click", () => {
+    applyRatiosFrom24();
+    updateHeaderAndTabs();
+    if (askAedEl.value) applyAskToTarget();
+    else renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
+    savePrefs();
+  });
+
+  fxEl.addEventListener("input", () => {
+    updateHeaderAndTabs();
+    const fx = parseFloat(fxEl.value) || 0;
+    if (askAedEl.value) askJpyEl.value = Math.round((parseFloat(askAedEl.value) || 0) * fx);
+    renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
+    savePrefs();
+  });
+
+  r24El.addEventListener("input", () => {
+    applyRatiosFrom24();
+    updateHeaderAndTabs();
+    if (askAedEl.value) applyAskToTarget();
+    else renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
+    savePrefs();
+  });
+
+  [r22El, r21El, r18El].forEach((input) => {
+    input.addEventListener("input", () => {
+      updateHeaderAndTabs();
+      if (askAedEl.value) applyAskToTarget();
+      else renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
+      savePrefs();
     });
-    document.querySelectorAll("#targetTaxToggle .seg-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tax === targetTaxMode);
-    });
-  }
-
-  function syncModalContent() {
-    const val = parseFloat(targetAedEl.value) || 0;
-    el("modalPrice").textContent = `${fmt(val, 0)} AED`;
-    el("modalTaxTag").textContent =
-      targetTaxMode === "inc" ? "Including 5% VAT (税込)" : "Excluding VAT (税抜)";
-    el("modalCashTag").style.display = showCash ? "block" : "none";
-    el("modalCashSwitch").classList.toggle("active", showCash);
-  }
-
-  // イベント設定
-  fxRateEl.addEventListener("input", () => {
-    updateMeltAndAsk();
-    recalcFromPct();
-    savePrefs();
-  });
-  rate24kEl.addEventListener("input", () => {
-    updateKaratRates(false);
-    updateMeltAndAsk();
-    recalcFromPct();
-    savePrefs();
-  });
-  activeKaratRateEl.addEventListener("input", () => {
-    updateMeltAndAsk();
-    recalcFromPct();
-  });
-  weightEl.addEventListener("input", () => {
-    updateMeltAndAsk();
-    recalcFromPct();
-    savePrefs();
   });
 
   document.querySelectorAll(".karat-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       selectedKarat = btn.dataset.k;
-      updateKaratRates(false);
-      updateMeltAndAsk();
-      recalcFromPct();
+      updateHeaderAndTabs();
+      if (askAedEl.value) applyAskToTarget();
+      else renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
       savePrefs();
     });
   });
 
-  // 言い値入力（AED ⇔ 円）
-  askAedEl.addEventListener("input", () => {
-    const fx = parseFloat(fxRateEl.value) || 0;
-    const aed = parseFloat(askAedEl.value);
-    askJpyEl.value = !isNaN(aed) ? Math.round(aed * fx) : "";
-    updateMeltAndAsk();
-    recalcFromPct();
-  });
-  askJpyEl.addEventListener("input", () => {
-    const fx = parseFloat(fxRateEl.value) || 1;
-    const jpy = parseFloat(askJpyEl.value);
-    askAedEl.value = !isNaN(jpy) ? Math.round(jpy / fx) : "";
-    updateMeltAndAsk();
-    recalcFromPct();
+  weightEl.addEventListener("input", () => {
+    updateHeaderAndTabs();
+    if (askAedEl.value) applyAskToTarget();
+    else renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
+    savePrefs();
   });
 
-  // 税込・税抜トグル（言い値側）
-  document.querySelectorAll("#askTaxToggle .seg-btn").forEach((btn) => {
+  // ② 店員の言い値（AED ⇔ 円）入力で即③へ反映
+  askAedEl.addEventListener("input", () => {
+    const fx = parseFloat(fxEl.value) || 0;
+    const v = parseFloat(askAedEl.value);
+    askJpyEl.value = !isNaN(v) ? Math.round(v * fx) : "";
+    if (!isNaN(v) && v > 0) {
+      applyAskToTarget();
+    } else {
+      $("diffBadge").style.display = "none";
+    }
+  });
+
+  askJpyEl.addEventListener("input", () => {
+    const fx = parseFloat(fxEl.value) || 1;
+    const v = parseFloat(askJpyEl.value);
+    askAedEl.value = !isNaN(v) ? Math.round(v / fx) : "";
+    if (!isNaN(v) && v > 0) {
+      applyAskToTarget();
+    } else {
+      $("diffBadge").style.display = "none";
+    }
+  });
+
+  // ② 税込・税抜切替（③も揃えて即再計算）
+  document.querySelectorAll("#askTaxSeg button").forEach((btn) => {
     btn.addEventListener("click", () => {
       askTaxMode = btn.dataset.tax;
-      syncTaxButtons();
-      updateMeltAndAsk();
-      recalcFromPct();
+      targetTaxMode = askTaxMode;
+      updateSegUI();
+      if (askAedEl.value) applyAskToTarget();
+      else renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
       savePrefs();
     });
   });
 
-  // 税込・税抜トグル（交渉側）
-  document.querySelectorAll("#targetTaxToggle .seg-btn").forEach((btn) => {
+  // ③ 税込・税抜切替（個別変更）
+  document.querySelectorAll("#targetTaxSeg button").forEach((btn) => {
     btn.addEventListener("click", () => {
       targetTaxMode = btn.dataset.tax;
-      syncTaxButtons();
-      recalcFromPct();
+      updateSegUI();
+      renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
       savePrefs();
     });
   });
 
-  // 加工費入力・スライダー・プリセット
-  makingPctEl.addEventListener("input", recalcFromPct);
-  makingSliderEl.addEventListener("input", () => {
-    makingPctEl.value = makingSliderEl.value;
-    recalcFromPct();
+  // ③ 加工費 % / スライダー / AED / 円
+  pctEl.addEventListener("input", () => {
+    const pct = parseFloat(pctEl.value) || 0;
+    renderTargetFromMaking(getMelt() * (pct / 100), "pct");
   });
-  makingAedEl.addEventListener("input", recalcFromMakingAed);
+
+  sliderEl.addEventListener("input", () => {
+    const pct = parseFloat(sliderEl.value) || 0;
+    renderTargetFromMaking(getMelt() * (pct / 100), "slider");
+  });
+
+  mkAedEl.addEventListener("input", () => {
+    const mk = parseFloat(mkAedEl.value) || 0;
+    renderTargetFromMaking(mk, "mkAed");
+  });
+
+  mkJpyEl.addEventListener("input", () => {
+    const fx = parseFloat(fxEl.value) || 1;
+    const mk = (parseFloat(mkJpyEl.value) || 0) / fx;
+    renderTargetFromMaking(mk, "mkJpy");
+  });
 
   document.querySelectorAll(".preset-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      makingPctEl.value = btn.dataset.pct;
-      recalcFromPct();
+      const pct = parseFloat(btn.dataset.pct);
+      renderTargetFromMaking(getMelt() * (pct / 100), "preset");
     });
   });
 
-  // 目標額入力（AED ⇔ 円）
-  targetAedEl.addEventListener("input", recalcFromTargetAed);
-  targetJpyEl.addEventListener("input", () => {
-    const fx = parseFloat(fxRateEl.value) || 1;
-    const jpy = parseFloat(targetJpyEl.value);
-    targetAedEl.value = !isNaN(jpy) ? Math.round(jpy / fx) : "";
-    recalcFromTargetAed();
+  // ③ 交渉・提示額（AED ⇔ 円）を直接入力して逆算
+  tgtAedEl.addEventListener("input", () => {
+    const val = parseFloat(tgtAedEl.value) || 0;
+    const totalExc = targetTaxMode === "inc" ? val / VAT : val;
+    renderTargetFromMaking(totalExc - getMelt(), "tgtAed");
+  });
+
+  tgtJpyEl.addEventListener("input", () => {
+    const fx = parseFloat(fxEl.value) || 1;
+    const aed = (parseFloat(tgtJpyEl.value) || 0) / fx;
+    const totalExc = targetTaxMode === "inc" ? aed / VAT : aed;
+    renderTargetFromMaking(totalExc - getMelt(), "tgtJpy");
   });
 
   // モーダル操作
-  el("openOfferBtn").addEventListener("click", () => {
-    syncModalContent();
-    el("offerModal").classList.add("open");
+  $("openOfferBtn").addEventListener("click", () => {
+    syncModal();
+    $("offerModal").classList.add("open");
   });
-  el("closeOfferBtn").addEventListener("click", () => {
-    el("offerModal").classList.remove("open");
+  $("closeOfferBtn").addEventListener("click", () => {
+    $("offerModal").classList.remove("open");
   });
-  el("modalTaxSwitch").addEventListener("click", () => {
+  $("modalRoundBtn").addEventListener("click", () => {
+    const cur = parseFloat(tgtAedEl.value) || 0;
+    const rounded = Math.floor(cur / 10) * 10;
+    tgtAedEl.value = rounded;
+    const totalExc = targetTaxMode === "inc" ? rounded / VAT : rounded;
+    renderTargetFromMaking(totalExc - getMelt(), "tgtAed");
+  });
+  $("modalTaxBtn").addEventListener("click", () => {
     targetTaxMode = targetTaxMode === "inc" ? "exc" : "inc";
-    syncTaxButtons();
-    recalcFromPct();
+    updateSegUI();
+    renderTargetFromMaking(getMelt() * ((parseFloat(pctEl.value) || 0) / 100));
     savePrefs();
   });
-  el("modalCashSwitch").addEventListener("click", () => {
+  $("modalCashBtn").addEventListener("click", () => {
     showCash = !showCash;
-    syncModalContent();
-  });
-  el("modalRoundBtn").addEventListener("click", () => {
-    const cur = parseFloat(targetAedEl.value) || 0;
-    targetAedEl.value = Math.floor(cur / 10) * 10;
-    recalcFromTargetAed();
+    syncModal();
   });
 
   // 初期化
   loadPrefs();
-  syncTaxButtons();
-  updateKaratRates(false);
-  updateMeltAndAsk();
-  recalcFromPct();
+  updateSegUI();
+  updateHeaderAndTabs();
+  renderTargetFromMaking(getMelt() * 0.1);
 </script>
 </body>
 </html>
